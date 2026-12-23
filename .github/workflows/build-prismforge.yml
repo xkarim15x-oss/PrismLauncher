@@ -18,17 +18,17 @@ jobs:
         with:
           submodules: recursive
 
-   - name: Preparar Python para aplicar parches
-     uses: actions/setup-python@v5
-     with:
-       python-version: '3.12'
+      - name: Preparar Python para aplicar parches
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-   - name: Instalar Qt 6 en el runner de GitHub
-     uses: jurplel/install-qt-action@v4
-     with:
-       version: '6.8.1'
-       arch: 'win64_msvc2022_64'
-       modules: 'qt5compat qtimageformats qtnetworkauth qtsvg'
+      - name: Instalar Qt 6 en el runner de GitHub
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.1'
+          arch: 'win64_msvc2022_64'
+          modules: 'qt5compat qtimageformats qtnetworkauth qtsvg'
 
       - name: Aplicar parches C++ PrismForge
         shell: bash
