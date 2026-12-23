@@ -17,20 +17,23 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          
-      - name: Preparar Python para aplicar parches
-        uses: actions/setup-python@v5
+
+      - name: Preparar Python para aplicar parches y Qt
+        uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Instalar Qt 6 en el runner de GitHub
-        shell: 'pwsh'
-        run: |
-          pip install 'aqtinstall'
-          python -m aqt install-qt 'windows' 'desktop' '6.8.1' 'win64_msvc2022_64' -m 'qt5compat' 'qtimageformats' 'qtnetworkauth' -O 'C:\Qt'
-          echo 'Qt6_DIR=C:\Qt\6.8.1\msvc2022_64' | Out-File -FilePath $env:GITHUB_ENV -Append
-          echo 'C:\Qt\6.8.1\msvc2022_64\bin' | Out-File -FilePath $env:GITHUB_PATH -Append
+        uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: '6.11.2'
+          setup-python: false
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@16db45a70b5905ad596941b223469bc86a56901e
+          modules: qtimageformats qtnetworkauth
 
+      - name: Configurar Qt6_DIR
+        shell: 'pwsh'
+        run: echo "Qt6_DIR=$env:QT_ROOT_DIR" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Aplicar parches C++ PrismForge
         shell: 'pwsh'
@@ -109,6 +112,7 @@ jobs:
                   if n > 0:
                       open(mw, "w", encoding="utf-8").write(new_txt)
                       print("[OK] MainWindow.cpp parcheado")
+
           ds = "launcher/DesktopServices.cpp"
           if os.path.exists(ds):
               txt = open(ds, encoding="utf-8").read()
@@ -117,14 +121,14 @@ jobs:
 
           '@ | Set-Content 'patch.py' -Encoding UTF8
           python 'patch.py'
-          
+
       - name: Instalar ECM y Configurar CMake
         shell: 'pwsh'
         run: |
           git clone --depth 1 --branch 'v6.9.0' 'https://github.com/KDE/extra-cmake-modules.git' 'C:\ecm'
           cmake -S 'C:\ecm' -B 'C:\ecm\build' -DCMAKE_INSTALL_PREFIX='C:\ecm\install' -DBUILD_TESTING=OFF -DBUILD_HTML_DOCS=OFF -DBUILD_MAN_DOCS=OFF -DBUILD_QTHELP_DOCS=OFF
           cmake --install 'C:\ecm\build'
-                    cmake -B 'build' '-DCMAKE_INSTALL_PREFIX=install' '-DLauncher_QT_VERSION_MAJOR=6' '-DCMAKE_TOOLCHAIN_FILE=cmake/vcpkg/scripts/buildsystems/vcpkg.cmake' '-DVCPKG_TARGET_TRIPLET=x64-windows-static' '-DECM_DIR=C:/ecm/install/share/ECM/cmake' -G 'Visual Studio 17 2022' -A 'x64'
+          cmake -B 'build' '-DCMAKE_INSTALL_PREFIX=install' '-DLauncher_QT_VERSION_MAJOR=6' '-DCMAKE_TOOLCHAIN_FILE=cmake/vcpkg/scripts/buildsystems/vcpkg.cmake' '-DVCPKG_TARGET_TRIPLET=x64-windows-static' '-DECM_DIR=C:/ecm/install/share/ECM/cmake' -G 'Visual Studio 17 2022' -A 'x64'
 
       - name: Compilar Release
         run: cmake --build build --config Release --parallel
