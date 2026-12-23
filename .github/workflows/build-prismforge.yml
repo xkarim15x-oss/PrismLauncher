@@ -67,21 +67,21 @@ jobs:
                   card = """
               // [PrismForge Patch]
               {
-                  QColor pfBg = qApp->property("pf_cardBg").isValid() ? QColor(qApp->property("pf_cardBg").toString()) : opt.palette.color(QPalette::AlternateBase);
-                  QColor pfBorder = qApp->property("pf_cardBorder").isValid() ? QColor(qApp->property("pf_cardBorder").toString()) : opt.palette.color(QPalette::Mid);
-                  QColor pfAccent = opt.palette.color(QPalette::Highlight);
+                  QColor pfBg = qApp->property("pf_cardBg").isValid() ? QColor(qApp->property("pf_cardBg").toString()) : option.palette.color(QPalette::AlternateBase);
+                  QColor pfBorder = qApp->property("pf_cardBorder").isValid() ? QColor(qApp->property("pf_cardBorder").toString()) : option.palette.color(QPalette::Mid);
+                  QColor pfAccent = option.palette.color(QPalette::Highlight);
                   int pfRadius = qApp->property("pf_cardRadius").isValid() ? qApp->property("pf_cardRadius").toInt() : 8;
                   painter->save();
                   painter->setRenderHint(QPainter::Antialiasing, true);
-                  if (opt.state & QStyle::State_Selected) {
+                  if (option.state & QStyle::State_Selected) {
                       QColor sel = pfAccent; sel.setAlpha(48);
                       painter->setBrush(sel); painter->setPen(QPen(pfAccent, 1.5));
-                  } else if (opt.state & QStyle::State_MouseOver) {
+                  } else if (option.state & QStyle::State_MouseOver) {
                       painter->setBrush(pfBg.lighter(112)); painter->setPen(QPen(pfBorder.lighter(128), 1.0));
                   } else {
                       painter->setBrush(pfBg); painter->setPen(QPen(pfBorder, 1.0));
                   }
-                  painter->drawRoundedRect(opt.rect.adjusted(3, 3, -3, -3), pfRadius, pfRadius);
+                  painter->drawRoundedRect(option.rect.adjusted(3, 3, -3, -3), pfRadius, pfRadius);
                   painter->restore();
               }
           """
