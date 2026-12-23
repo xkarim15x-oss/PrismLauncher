@@ -52,7 +52,7 @@ jobs:
                   qApp->setProperty("pf_cardBorder", pfObj.value("cardBorder").toString("#2D473E"));
                   qApp->setProperty("pf_cardRadius", pfObj.value("cardRadius").toInt(8));
               }
-          """
+            """
                   new_txt, n = re.subn(r'(m_colorScheme\.setColor\([^;]+;\s*)', r'\1' + inj, txt, count=1)
                   if n > 0:
                       open(ct, "w", encoding="utf-8").write(new_txt)
