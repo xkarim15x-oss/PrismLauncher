@@ -16,10 +16,8 @@ jobs:
       - name: Clonar repositorio (con submodulos)
         uses: actions/checkout@v4
         with:
-          repository: 'PrismLauncher/PrismLauncher'
-          ref: '10.0.2'
           submodules: recursive
-
+          
       - name: Preparar Python para aplicar parches
         uses: actions/setup-python@v5
         with:
@@ -111,6 +109,12 @@ jobs:
                   if n > 0:
                       open(mw, "w", encoding="utf-8").write(new_txt)
                       print("[OK] MainWindow.cpp parcheado")
+            ds = "launcher/DesktopServices.cpp"
+          if os.path.exists(ds):
+              txt = open(ds, encoding="utf-8").read()
+              txt = re.sub(r'("[^"]+")(\s*\+\s*)', r'QStringLiteral(\1)\2', txt)
+              open(ds, "w", encoding="utf-8").write(txt)
+
           '@ | Set-Content 'patch.py' -Encoding UTF8
           python 'patch.py'
           
