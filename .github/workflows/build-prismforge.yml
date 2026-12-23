@@ -16,6 +16,8 @@ jobs:
       - name: Clonar repositorio (con submodulos)
         uses: actions/checkout@v4
         with:
+          repository: 'PrismLauncher/PrismLauncher'
+          ref: '10.0.2'
           submodules: recursive
 
       - name: Preparar Python para aplicar parches
